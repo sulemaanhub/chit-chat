@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Secret Group Chat</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+margin:0;
+background:#000;
+font-family:Arial;
+color:#00ffff;
+text-align:center;
+}
+
+h1{
+margin-top:20px;
+}
+
+#chat{
+width:90%;
+max-width:500px;
+height:350px;
+border:2px solid #00ffff;
+margin:auto;
+overflow-y:auto;
+border-radius:10px;
+padding:10px;
+background:#001a1a;
+}
+
+input{
+padding:10px;
+margin:5px;
+border:none;
+border-radius:5px;
+}
+
+#msg{
+width:200px;
+}
+
+button{
+padding:10px 20px;
+background:#00ffff;
+border:none;
+border-radius:5px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.message{
+text-align:left;
+margin:5px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Secret Group Chat</h1>
+
+<input id="name" placeholder="Nickname">
+<input id="room" placeholder="Room Code">
+<button onclick="join()">Join</button>
+
+<br><br>
+
+<div id="chat"></div>
+
+<br>
+
+<input id="msg" placeholder="Type message">
+<button onclick="send()">Send</button>
+
+<script>
+
+let ws;
+let room="";
+
+function join(){
+
+room=document.getElementById("room").value;
+
+ws=new WebSocket("wss://ws.ifelse.io");
+
+ws.onopen=function(){
+
+addMessage("System","Connected to chat");
+
+};
+
+ws.onmessage=function(event){
+
+let data=JSON.parse(event.data);
+
+if(data.room===room){
+addMessage(data.name,data.text);
+}
+
+};
+
+}
+
+function send(){
+
+let name=document.getElementById("name").value;
+let text=document.getElementById("msg").value;
+
+if(text==="") return;
+
+let data={
+room:room,
+name:name,
+text:text
+};
+
+ws.send(JSON.stringify(data));
+
+addMessage(name,text);
+
+document.getElementById("msg").value="";
+
+}
+
+function addMessage(name,text){
+
+let div=document.createElement("div");
+div.className="message";
+div.innerHTML="<b>"+name+"</b>: "+text;
+
+document.getElementById("chat").appendChild(div);
+
+document.getElementById("chat").scrollTop=9999;
+
+}
+
+</script>
+
+</body>
+</html>
